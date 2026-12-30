@@ -1,0 +1,3706 @@
+{
+ "schemaVersion": 1,
+ "exportedAt": "2026-12-18T00:00:00.000Z",
+ "questions": [
+  {
+   "externalNumber": 1,
+   "statement": "A Vehicle entity has 12 specializations (Car, Truck, Bus, ...). A page retrieving all Vehicle objects with a simple XPath has become slow as data grew. Which statement is correct?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Generalization Retrieval",
+   "difficulty": "MEDIUM",
+   "explanation": "Em Mendix, a herança é mapeada para uma tabela por entidade (pai + filhas) unidas por ID. Recuperar a entidade pai implica juntar as tabelas das especializações, o que degrada com muitas filhas. Alternativas: enumeração, associação 1-1 ou reduzir a hierarquia.",
+   "trap": "Pegadinha: achar que herança é 'de graça' porque é só modelagem; ela tem custo de join.",
+   "examNotes": null,
+   "sources": "Mendix Docs: Domain Model > Generalization/Specialization (best practices)",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Adding an index on every attribute of Vehicle removes the join cost.",
+     "explanation": "Falso: índices não eliminam joins e pioram escritas."
+    },
+    {
+     "label": "B",
+     "text": "Specializations are loaded lazily, so they never affect the retrieve of the generalization.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Mendix stores all specializations in a single table, so retrieving Vehicle is as fast as any single-table query.",
+     "explanation": "Falso: são tabelas separadas."
+    },
+    {
+     "label": "D",
+     "text": "Retrieving the generalization requires joining the tables of its specializations, so many specializations raise the cost; reducing them (enumeration or 1-1 association) can help.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 2,
+   "statement": "A Person can be an Employee, a Customer, or both at the same time, and roles can be added or removed over time. Which design fits best?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Association vs Inheritance",
+   "difficulty": "MEDIUM",
+   "explanation": "Uma especialização é definida na criação do objeto e não pode ser trocada; papéis múltiplos/mutáveis pedem composição (associação 1-1).",
+   "trap": "Pegadinha: usar herança para 'papéis' que podem se sobrepor.",
+   "examNotes": null,
+   "sources": "Mendix Docs: Generalization/Specialization",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Employee and Customer as specializations of Person.",
+     "explanation": "Falso: um objeto só pode ser de UMA especialização e não pode mudar de tipo depois de criado."
+    },
+    {
+     "label": "B",
+     "text": "Person with a Boolean attribute for each role and all role attributes inside Person.",
+     "explanation": "Falso: funciona, mas mistura atributos de papéis e gera muitos campos vazios."
+    },
+    {
+     "label": "C",
+     "text": "Two separate entities with all Person attributes duplicated.",
+     "explanation": "Falso: duplica dados e quebra a identidade da pessoa."
+    },
+    {
+     "label": "D",
+     "text": "Person with 1-1 associations to optional Employee and Customer entities.",
+     "explanation": "Correto: papéis independentes, combináveis e removíveis."
+    }
+   ]
+  },
+  {
+   "externalNumber": 3,
+   "statement": "A table with 8 million rows is frequently filtered by Status (equality) and CreatedDate (range) and is also loaded nightly with a bulk import of 2 million rows. Which statement is correct?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Indexes",
+   "difficulty": "MEDIUM",
+   "explanation": "Indexes são trade-off leitura x escrita. Em índices compostos a ordem dos atributos importa. Para cargas em lote muito grandes, avalie o custo de manutenção dos índices.",
+   "trap": "Pegadinha: 'mais índices = mais rápido'.",
+   "examNotes": null,
+   "sources": "Mendix Docs: Domain Model > Indexes",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "A composite index on (Status, CreatedDate) can speed up that filter in that attribute order, but it adds overhead to every insert and update.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "Creating an index on every attribute is recommended because it never hurts performance.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "The order of attributes in a composite index does not matter.",
+     "explanation": "Falso: importa."
+    },
+    {
+     "label": "D",
+     "text": "Indexes only help when the page uses a data grid, not microflow retrieves.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 4,
+   "statement": "A data grid search field filters on the indexed attribute Name and is configured with the 'Contains' search mode on a table with millions of rows. What is the effect of the index?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Indexes and Search",
+   "difficulty": "MEDIUM",
+   "explanation": "A documentação de Indexes informa que índices ajudam search fields, XPath de grids e OQL, mas um search field com 'Contains' não se beneficia. Avalie modos de busca que casem com o índice.",
+   "trap": "Pegadinha: indexar e assumir que toda busca de texto usa o índice.",
+   "examNotes": null,
+   "sources": "Mendix Docs: Indexes (refguide/indexes) — verificado",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Mendix rejects indexes on String attributes.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "The index is used only for sorting, never for filtering.",
+     "explanation": "Falso: índices ajudam constraints XPath, campos de busca (exceto Contains) e OQL WHERE."
+    },
+    {
+     "label": "C",
+     "text": "The index speeds up the search because Name is indexed.",
+     "explanation": "Falso: com 'Contains' o índice não ajuda."
+    },
+    {
+     "label": "D",
+     "text": "The index gives no benefit for a 'Contains' search; the query still scans the data.",
+     "explanation": "Correto: segundo a documentação de Indexes."
+    }
+   ]
+  },
+  {
+   "externalNumber": 5,
+   "statement": "Which statement about non-persistable entities (NPEs) is true?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Non-Persistable Entities",
+   "difficulty": "EASY",
+   "explanation": "NPEs existem apenas em memória, ligados à sessão/contexto do usuário, e servem como view models ou parâmetros de pesquisa.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Persistability",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "They are shared between all users of the application.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "They are stored in a dedicated system table.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "They can be committed to the database with a Commit activity.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "They are not stored in the database; they live in the runtime memory.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 6,
+   "statement": "Which association between a persistable entity (P) and a non-persistable entity (N) is allowed?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - NPE Associations",
+   "difficulty": "MEDIUM",
+   "explanation": "A direção importa: o dono da associação deve ser a NPE. O objeto persistente não pode guardar referência a um objeto que não existe no banco.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Persistability",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Any association; ownership does not matter.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "An association owned by P that references N.",
+     "explanation": "Falso: uma entidade persistente não pode apontar para NPE."
+    },
+    {
+     "label": "C",
+     "text": "An association owned by N that references P.",
+     "explanation": "Correto: NPE pode referenciar persistente."
+    },
+    {
+     "label": "D",
+     "text": "None; they cannot be associated at all.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 7,
+   "statement": "A scheduled microflow creates 50,000 non-persistable objects per run for temporary calculations and never deletes them. After days the runtime memory grows. What is the best remediation?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - NPE Memory",
+   "difficulty": "HARD",
+   "explanation": "NPEs ocupam memória enquanto estiverem referenciados no contexto/sessão. Em processos em lote crie menos objetos, delete o que não é mais necessário e evite acumular.",
+   "trap": "Pegadinha: pensar que o garbage collector resolve qualquer retenção; referências ativas impedem a coleta.",
+   "examNotes": null,
+   "sources": "Mendix Docs: Persistability e a página 'Non-Persistable Objects and Garbage Collecting' (NÃO verificado aqui; leia antes da prova)",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Convert the entity to persistable and never delete the records.",
+     "explanation": "Troca problema de memória por problema de banco."
+    },
+    {
+     "label": "B",
+     "text": "Delete the NPE objects when they are no longer needed, avoid creating them in bulk unnecessarily, and release references.",
+     "explanation": "Correto: reduz a retenção em memória."
+    },
+    {
+     "label": "C",
+     "text": "Commit the NPEs so they are removed from memory.",
+     "explanation": "Falso: NPEs não podem ser commitadas."
+    },
+    {
+     "label": "D",
+     "text": "Increase the maximum JVM heap and ignore the cause.",
+     "explanation": "Mascara o problema."
+    }
+   ]
+  },
+  {
+   "externalNumber": 8,
+   "statement": "Which statement about calculated attributes is true?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Calculated Attributes",
+   "difficulty": "MEDIUM",
+   "explanation": "Atributos calculados executam um microflow ao recuperar o objeto. São convenientes, mas custosos em listas grandes e não servem para filtro/ordenação no banco; para isso use atributo armazenado atualizado por evento.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Attributes > Calculated",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "They are not stored; a microflow computes the value on retrieval, so they cannot be used to filter or sort in the database.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "They are stored and indexed automatically.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "They can be used in XPath constraints like stored attributes.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "They are computed once and cached forever.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 9,
+   "statement": "Users filter and sort a list of 2 million Orders by TotalAmount, which is the sum of its OrderLines. Currently TotalAmount is a calculated attribute and the page is very slow. What is the best fix?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Denormalization",
+   "difficulty": "MEDIUM",
+   "explanation": "Desnormalizar um total em atributo armazenado permite filtrar, ordenar e indexar no banco, ao custo de manter a consistência ao atualizar as linhas.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Attributes; Performance best practices",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Store TotalAmount as a normal attribute and update it in an event handler or in the process that changes OrderLines.",
+     "explanation": "Correto: denormalização estratégica permite filtro/ordenação/índice no banco."
+    },
+    {
+     "label": "B",
+     "text": "Keep it calculated and add an index to the entity.",
+     "explanation": "Falso: não existe coluna para indexar."
+    },
+    {
+     "label": "C",
+     "text": "Retrieve all orders and sort in a microflow.",
+     "explanation": "Falso: pior para listas grandes."
+    },
+    {
+     "label": "D",
+     "text": "Convert Order to a non-persistable entity.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 10,
+   "statement": "Association Order_Customer (Order is the owner). Delete behavior on the Customer side: 'Delete Order objects too'. What happens when a Customer with 3 orders is deleted?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Delete Behavior",
+   "difficulty": "MEDIUM",
+   "explanation": "Delete behavior define o efeito na outra ponta: apagar também, manter (referência vazia) ou impedir se houver objetos associados.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Association Properties",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Only the first order is deleted.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "The 3 orders are deleted together with the customer.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "The delete fails with a validation error.",
+     "explanation": "Falso: esse seria 'delete only if no associated objects'."
+    },
+    {
+     "label": "D",
+     "text": "The orders remain with an empty reference.",
+     "explanation": "Falso: isso é 'keep'."
+    }
+   ]
+  },
+  {
+   "externalNumber": 11,
+   "statement": "How does Mendix store a many-to-many (reference set) association in the database?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Association Storage",
+   "difficulty": "MEDIUM",
+   "explanation": "Reference set vira tabela de associação com os IDs das duas pontas; reference simples vira coluna FK na tabela do dono.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Associations",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "In memory only, rebuilt at startup.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "As a foreign key column on the owning entity table.",
+     "explanation": "Falso: isso é referência simples (1-*)."
+    },
+    {
+     "label": "C",
+     "text": "In a separate table that stores pairs of object IDs.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "As a comma-separated string in an attribute.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 12,
+   "statement": "An order number uses an AutoNumber attribute. After a failed transaction is rolled back, the next order has a gap in the sequence. Which statement is correct?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - AutoNumber",
+   "difficulty": "EASY",
+   "explanation": "O AutoNumber é calculado pelo banco e a documentação indica que podem surgir saltos (ids reservados em blocos de 100). Não use AutoNumber quando a regra exige numeração sem lacunas; trate manualmente com cuidado de concorrência.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Attribute Types > AutoNumber",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Rollback resets the AutoNumber to the previous value.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Gaps can occur in AutoNumber values; the number is generated by the database and ids are reserved in blocks, so continuity is not guaranteed.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "This is a bug in the platform and must be fixed with a patch.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "AutoNumber always produces gapless numbers.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 13,
+   "statement": "In production, the attribute FullName must be split into FirstName and LastName and FullName later removed, without losing data. Which order of stages is correct?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Data Conversion",
+   "difficulty": "HARD",
+   "explanation": "Fluxo de conversão de dados em 4 estágios: (1) estender o modelo, (2) modelar a conversão, (3) fazer deploy e executar a conversão, (4) limpar o modelo antigo.",
+   "trap": "Pegadinha: remover o atributo antigo cedo demais.",
+   "examNotes": null,
+   "sources": "Mendix Docs / Learning Path: Data Conversion",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Remove FullName, add new attributes, convert, deploy.",
+     "explanation": "Falso: perde dados."
+    },
+    {
+     "label": "B",
+     "text": "Convert in the database with a manual SQL script before deploying the new model version.",
+     "explanation": "Falso: o modelo não conhece as colunas ainda; não é o fluxo recomendado."
+    },
+    {
+     "label": "C",
+     "text": "Extend the model with the new attributes, model the conversion logic, deploy and run the conversion, then clean up the old attribute.",
+     "explanation": "Correto: os 4 estágios."
+    },
+    {
+     "label": "D",
+     "text": "Deploy, then change the model, then convert.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 14,
+   "statement": "A 'Before commit' event handler microflow on Invoice returns false. What is the result of committing an Invoice?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Event Handlers",
+   "difficulty": "MEDIUM",
+   "explanation": "Em eventos 'Before' (create/commit/delete), o retorno Boolean controla se a operação prossegue. Retornar false cancela.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Event Handlers",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "The event handler return value is ignored.",
+     "explanation": "Falso: nos eventos 'before' o Boolean decide."
+    },
+    {
+     "label": "B",
+     "text": "The object is saved but marked as invalid.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "The commit proceeds but a warning is logged.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "The commit is cancelled and the object is not saved.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 15,
+   "statement": "Administration.Account is a specialization of System.User. What happens when you retrieve all System.User objects from the database?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - System Generalization",
+   "difficulty": "EASY",
+   "explanation": "Recuperar a entidade pai retorna objetos de qualquer especialização. Use Cast para acessar atributos específicos.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Generalization",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Only the currently logged-in user is returned.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Nothing is returned because System.User is abstract.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Objects of its specializations, such as Account, are also returned.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "Only objects whose exact type is System.User are returned.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 16,
+   "statement": "You retrieved a list of Vehicle (generalization). Inside the loop you must read Truck.PayloadKg for trucks only. What is the correct approach?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Cast",
+   "difficulty": "MEDIUM",
+   "explanation": "Para acessar membros da especialização use um Inheritance split e o Cast object (ou recupere a especialização diretamente).",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Inheritance Split; Cast Object",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Access $Vehicle/PayloadKg directly.",
+     "explanation": "Falso: o atributo não existe na entidade pai."
+    },
+    {
+     "label": "B",
+     "text": "Use an Inheritance split on the object, then cast to Truck in the Truck path.",
+     "explanation": "Correto: Split por tipo e depois Cast."
+    },
+    {
+     "label": "C",
+     "text": "Use a Change activity on Vehicle with the Truck member.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Retrieve Truck objects with an XPath on Vehicle only.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 17,
+   "statement": "A Customer has 400,000 Orders. A microflow needs only the orders created today. Which implementation is most efficient?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Retrieve vs Association",
+   "difficulty": "HARD",
+   "explanation": "Filtre no banco com XPath em vez de carregar a associação inteira e filtrar em memória.",
+   "trap": "Pegadinha: 'Retrieve by association' é prático mas carrega tudo.",
+   "examNotes": null,
+   "sources": "Mendix Docs: Retrieve; XPath",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Retrieve by association Customer_Order, then filter the list in memory.",
+     "explanation": "Ruim: carrega 400k objetos."
+    },
+    {
+     "label": "B",
+     "text": "Retrieve from the database with XPath [Order_Customer = $Customer and CreatedDate >= '[%BeginOfCurrentDay%]'].",
+     "explanation": "Correto: o filtro roda no banco."
+    },
+    {
+     "label": "C",
+     "text": "Retrieve all Orders and use List Operation Filter.",
+     "explanation": "Ruim."
+    },
+    {
+     "label": "D",
+     "text": "Iterate all customers and count.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 18,
+   "statement": "Order has a rarely used 2 MB 'Notes' string and a table of 5 million rows is listed constantly. What reduces the retrieval cost most?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Large Attributes",
+   "difficulty": "MEDIUM",
+   "explanation": "Separar atributos grandes e raramente usados em outra entidade evita carregar esse conteúdo a cada retrieve da lista.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Domain Model best practices",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Changing the page from a list view to a template grid.",
+     "explanation": "Não resolve o volume lido do banco."
+    },
+    {
+     "label": "B",
+     "text": "Adding a default value.",
+     "explanation": "Irrelevante."
+    },
+    {
+     "label": "C",
+     "text": "Marking the attribute as 'Required'.",
+     "explanation": "Irrelevante."
+    },
+    {
+     "label": "D",
+     "text": "Moving the large, rarely used attribute into a separate entity linked by a 1-1 association.",
+     "explanation": "Correto: linhas menores para o caso comum."
+    }
+   ]
+  },
+  {
+   "externalNumber": 19,
+   "statement": "A 'Date and time' attribute has Localize = No and stores a birthday. A user in a different time zone opens the page. What do they see?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Date and Time",
+   "difficulty": "EASY",
+   "explanation": "Com Localize desativado a data não é convertida de fuso, adequado para datas 'de calendário' como aniversário.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Date and Time attributes",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "The date in UTC.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "An error.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "The date shifted according to their time zone.",
+     "explanation": "Falso: isso ocorre com Localize = Yes."
+    },
+    {
+     "label": "D",
+     "text": "The same calendar date, not converted by time zone.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 20,
+   "statement": "What is the best practice for the data behind a search form where the user types filter criteria that are never saved?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Search Form",
+   "difficulty": "EASY",
+   "explanation": "NPEs são ideais para parâmetros temporários de pesquisa: não poluem o banco.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Persistability",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Global constants.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "A persistable entity that is committed on each search.",
+     "explanation": "Ruim."
+    },
+    {
+     "label": "C",
+     "text": "A non-persistable entity used as a data view context.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "A System.Session attribute.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 21,
+   "statement": "In a microflow, you changed the association of an uncommitted Order to a new Customer and then retrieve Customer_Order from the database with XPath. What should you expect?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Association Retrieval",
+   "difficulty": "HARD",
+   "explanation": "Retrieve do banco reflete o que está no banco; retrieve por associação usa o estado em memória do objeto. Commit antes de recuperar do banco se precisar do dado novo.",
+   "trap": "Pegadinha clássica de ordem de operações.",
+   "examNotes": null,
+   "sources": "Mendix Docs: Retrieve",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "The database retrieve ignores uncommitted in-memory changes; retrieve by association reads the in-memory state.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "Mendix automatically commits before any retrieve.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "The uncommitted change is visible in the database retrieve.",
+     "explanation": "Falso: banco só vê o commit."
+    },
+    {
+     "label": "D",
+     "text": "The retrieve fails with an error.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 22,
+   "statement": "Which statement about validation rules in the domain model is true?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Unique and Required",
+   "difficulty": "EASY",
+   "explanation": "Regras de validação do domínio rodam no servidor ao commitar (inclusive via microflow) e aceitam mensagens customizadas.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Validation Rules",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "They are enforced on the server when the object is committed, including commits made by microflows.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "They only run in the browser.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "They are ignored by microflow Commit activities.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "A Required rule cannot have a custom error message.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 23,
+   "statement": "Which situation is the weakest reason to use generalization/specialization?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Entity Splitting",
+   "difficulty": "MEDIUM",
+   "explanation": "Herança fixa o tipo na criação. Se o tipo muda ao longo da vida, use estado (enumeração) ou associação.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Generalization",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Several entities share attributes and behaviour and are always of exactly one type.",
+     "explanation": "Razoável."
+    },
+    {
+     "label": "B",
+     "text": "The same object must change from type A to type B during its life.",
+     "explanation": "Fraco: o tipo não muda após criado."
+    },
+    {
+     "label": "C",
+     "text": "You want a common access rule for a family of entities.",
+     "explanation": "Razoável."
+    },
+    {
+     "label": "D",
+     "text": "You want to reuse a generic page for the parent entity.",
+     "explanation": "Razoável."
+    }
+   ]
+  },
+  {
+   "externalNumber": 24,
+   "statement": "Which statement about the owner of a one-to-many association is correct?",
+   "category": "Advanced Domain Model e Data Optimization",
+   "topic": "Domain Model - Many Associations",
+   "difficulty": "MEDIUM",
+   "explanation": "Em 1-* o lado 'muitos' é o dono e guarda a FK. No reference set (*-*) existe uma tabela separada.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Associations",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "The owner is the entity on the 'many' side, which holds the reference.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "The owner is always the entity created first.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "One-to-many associations have no owner.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "The owner is the entity on the 'one' side.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 25,
+   "statement": "A microflow loops over 5,000 Customer objects and, inside the loop, retrieves the open Orders of each customer from the database. Why is this a problem?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Loops and Retrieve",
+   "difficulty": "EASY",
+   "explanation": "Retrieve dentro de loop gera N+1 consultas. Prefira uma consulta única fora do loop (e use List operations/associações em memória).",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Microflow best practices",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "It causes a compile error.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "A database query is executed for each iteration, which does not scale (N+1 queries).",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "Retrieve activities are not allowed inside loops.",
+     "explanation": "Falso: é permitido, apenas ineficiente."
+    },
+    {
+     "label": "D",
+     "text": "It locks the whole database table.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 26,
+   "statement": "A loop changes 10,000 objects and commits each one inside the loop. What is the recommended improvement?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Commit in Loop",
+   "difficulty": "EASY",
+   "explanation": "Commit de lista reduz idas ao banco. Para volumes muito grandes, faça lotes (ex.: 1000) para controlar memória.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Microflow best practices",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Commit inside the loop but in a nanoflow.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Add the changed objects to a list and commit the list once after the loop (or in batches).",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "Wrap the commit in a sub-microflow.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Use 'Commit without events'.",
+     "explanation": "Não resolve o número de commits."
+    }
+   ]
+  },
+  {
+   "externalNumber": 27,
+   "statement": "You must update 2 million records without exhausting memory. Which design is most appropriate?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Batching",
+   "difficulty": "HARD",
+   "explanation": "Processamento em lote limita a memória e o tamanho da transação. Cuidado com a seleção do próximo lote (filtrar pelo que ainda falta processar ou usar offset estável).",
+   "trap": "Pegadinha: usar offset enquanto os dados mudam os resultados pode pular registros.",
+   "examNotes": null,
+   "sources": "Mendix Docs: Batch processing; Task Queue",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Use a single Retrieve with amount 1 in a loop.",
+     "explanation": "Falso: 2 milhões de queries."
+    },
+    {
+     "label": "B",
+     "text": "Process in batches: retrieve a limited amount (e.g., 1,000), update and commit the batch, repeat until none remain (e.g., via task queue/recursion with a limit).",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "Use a calculated attribute.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Retrieve all records, loop, commit everything at the end.",
+     "explanation": "Falso: estoura memória."
+    }
+   ]
+  },
+  {
+   "externalNumber": 28,
+   "statement": "You only need the newest Order of a customer. Which retrieve is the most efficient?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - First Object",
+   "difficulty": "MEDIUM",
+   "explanation": "Use sort + limite (amount=1) no próprio retrieve: o banco devolve apenas uma linha. Quando o range é 1, o resultado é um objeto, não uma lista.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Retrieve Objects",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Retrieve by association and Find.",
+     "explanation": "Ruim."
+    },
+    {
+     "label": "B",
+     "text": "Retrieve all orders, sort the list, then Head.",
+     "explanation": "Ruim: carrega tudo."
+    },
+    {
+     "label": "C",
+     "text": "Retrieve from database with sort by CreatedDate descending and range Custom: amount 1.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "Retrieve all and use Filter.",
+     "explanation": "Ruim."
+    }
+   ]
+  },
+  {
+   "externalNumber": 29,
+   "statement": "Which of these is NOT an error handling option for microflow activities?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Error Handling Types",
+   "difficulty": "MEDIUM",
+   "explanation": "As opções são Rollback, Custom with rollback, Custom without rollback e Continue (esta só em algumas atividades). Não há retry automático.",
+   "trap": "Atenção: leia a quantidade exigida de respostas.",
+   "examNotes": null,
+   "sources": "Mendix Docs: Error Handling in Microflows",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Rollback",
+     "explanation": "Existe (padrão)."
+    },
+    {
+     "label": "B",
+     "text": "Custom with rollback",
+     "explanation": "Existe."
+    },
+    {
+     "label": "C",
+     "text": "Ignore and retry automatically",
+     "explanation": "Correto: não existe retry automático."
+    },
+    {
+     "label": "D",
+     "text": "Custom without rollback",
+     "explanation": "Existe."
+    }
+   ]
+  },
+  {
+   "externalNumber": 30,
+   "statement": "In a microflow, a Commit succeeds and then a Call REST activity with 'Custom with rollback' error handling fails. What is the state of the committed object after the error flow runs?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Custom with Rollback",
+   "difficulty": "MEDIUM",
+   "explanation": "'Custom with rollback' desfaz as alterações feitas pelo microflow antes de seguir pelo fluxo de erro; 'without rollback' mantém.",
+   "trap": "Pegadinha: confundir as duas variantes custom.",
+   "examNotes": null,
+   "sources": "Mendix Docs: Error Handling in Microflows",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "The committed change is rolled back.",
+     "explanation": "Correto: with rollback desfaz as mudanças feitas na transação desse microflow."
+    },
+    {
+     "label": "B",
+     "text": "The change is kept and committed.",
+     "explanation": "Falso: isso seria 'without rollback'."
+    },
+    {
+     "label": "C",
+     "text": "The change is kept in memory but not committed.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "It depends on the REST status code only.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 31,
+   "statement": "The same scenario, but the error handling is 'Custom without rollback'. The error flow continues and the microflow finishes normally. What happens to the committed object?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Custom without Rollback",
+   "difficulty": "HARD",
+   "explanation": "Sem rollback, as mudanças feitas ANTES da atividade que falhou permanecem (as da própria atividade que falhou não). A documentação recomenda registrar o erro com Log message no fluxo de erro.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Error Handling in Microflows",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "It is rolled back at the end because of the earlier error.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "It stays committed because the changes are not rolled back.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "It is rolled back only if the database is PostgreSQL.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "It is deleted.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 32,
+   "statement": "Microflow Parent calls SubMicroflow (default error handling = Rollback). SubMicroflow creates and commits an object and then fails. Parent calls it with 'Custom with rollback'. After the Parent finishes through the error flow, what is the state?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Sub-microflow Error",
+   "difficulty": "HARD",
+   "explanation": "Sub-microflows compartilham a transação do chamador. Um erro no filho com tratamento 'custom with rollback' no pai desfaz as mudanças e executa o fluxo de erro do pai.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Error Handling in Microflows; Transactions",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "The object committed by the sub-microflow remains saved.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Only the Parent's own changes are rolled back, not the sub-microflow's.",
+     "explanation": "Falso: a transação é compartilhada."
+    },
+    {
+     "label": "C",
+     "text": "The changes are rolled back, and Parent continues through its error flow.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "The Parent fails with an unhandled error.",
+     "explanation": "Falso: há tratamento customizado."
+    }
+   ]
+  },
+  {
+   "externalNumber": 33,
+   "statement": "Where can you read the error message inside a custom error handling flow?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - latestError",
+   "difficulty": "EASY",
+   "explanation": "Em fluxos de erro customizados existe $latestError (Message, Stack trace etc.). Para chamadas REST também há $latestHttpResponse.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Error Handling in Microflows",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "It is not accessible.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "System.Error entity",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "$currentError",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "The $latestError variable",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 34,
+   "statement": "Given list L = [A, B, C, D], what does the Tail list operation return?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - List Operations",
+   "difficulty": "EASY",
+   "explanation": "Head devolve o primeiro objeto; Tail devolve a lista sem o primeiro.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: List Operations",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "[D]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "[B, C, D]",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "[A]",
+     "explanation": "É o Head."
+    },
+    {
+     "label": "D",
+     "text": "[A, B, C]",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 35,
+   "statement": "List1 = [A, B], List2 = [B, C]. What do Union, Intersect and Subtract (List1 − List2) return?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - List Operations Union",
+   "difficulty": "MEDIUM",
+   "explanation": "Union combina sem duplicar, Intersect retorna elementos comuns, Subtract remove da primeira os elementos da segunda.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: List Operations",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Union [A,B,C]; Intersect [A,C]; Subtract [C]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Union [A,B,B,C]; Intersect [B]; Subtract [A,B]",
+     "explanation": "Falso: união não duplica."
+    },
+    {
+     "label": "C",
+     "text": "Union [A,B,C]; Intersect [B]; Subtract [A]",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "Union [B]; Intersect [A,B,C]; Subtract [A]",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 36,
+   "statement": "What is the difference between Find and Filter list operations?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Find and Filter",
+   "difficulty": "MEDIUM",
+   "explanation": "Find/Filter operam em memória sobre uma lista já carregada; Find retorna um objeto, Filter retorna lista.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: List Operations",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Both query the database.",
+     "explanation": "Falso: operam sobre listas em memória."
+    },
+    {
+     "label": "B",
+     "text": "Find returns the first object that matches an attribute value; Filter returns a list of all matching objects.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "Find returns a list; Filter returns one object.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Filter modifies the original list.",
+     "explanation": "Falso: devolve uma nova lista."
+    }
+   ]
+  },
+  {
+   "externalNumber": 37,
+   "statement": "A dashboard only needs the number of open tickets among 3 million. Which approach is best?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Aggregates",
+   "difficulty": "MEDIUM",
+   "explanation": "Se só precisa do número, delegue ao banco; não materialize milhões de objetos.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Aggregate List; Retrieve",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Retrieve all open tickets and use Aggregate List > Count.",
+     "explanation": "Ruim: carrega 3 milhões de objetos."
+    },
+    {
+     "label": "B",
+     "text": "Use List Operation Contains.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Use a loop and increment a counter.",
+     "explanation": "Pior."
+    },
+    {
+     "label": "D",
+     "text": "Count in the database (retrieve with a count/aggregate or a data-source aggregation) instead of loading objects.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 38,
+   "statement": "Which statement about transactions is true?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Transactions",
+   "difficulty": "MEDIUM",
+   "explanation": "Transação por microflow chamado do cliente; erro não tratado desfaz tudo. Nanoflows não têm transação de banco.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Transactions",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Nanoflows run in a database transaction on the server.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "A microflow called from the client runs in one transaction, including its sub-microflows, and an unhandled error rolls it all back.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "Transactions are never rolled back automatically.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Each Commit activity opens its own independent transaction.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 39,
+   "statement": "Which task can NOT be done in a nanoflow?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Nanoflow vs Microflow",
+   "difficulty": "MEDIUM",
+   "explanation": "Nanoflows rodam no cliente. Java actions e várias atividades de servidor exigem microflow.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Nanoflows",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Execute a Java action",
+     "explanation": "Correto: Java actions são do servidor; não executam em nanoflows."
+    },
+    {
+     "label": "B",
+     "text": "Retrieve objects from the database using XPath online",
+     "explanation": "Pode, via chamada ao servidor."
+    },
+    {
+     "label": "C",
+     "text": "Change an object in memory",
+     "explanation": "Pode."
+    },
+    {
+     "label": "D",
+     "text": "Show a page",
+     "explanation": "Pode."
+    }
+   ]
+  },
+  {
+   "externalNumber": 40,
+   "statement": "A microflow retrieves Employee objects. A user role has XPath-restricted access to only their department. What is the default behaviour when the microflow does not have 'Apply entity access' enabled?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Apply Entity Access",
+   "difficulty": "MEDIUM",
+   "explanation": "Por padrão microflows não aplicam entity access; ative 'Apply entity access' quando a lógica deve respeitar as regras do usuário.",
+   "trap": "Pegadinha importante de segurança.",
+   "examNotes": null,
+   "sources": "Mendix Docs: Microflow Properties",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Entity access is not applied; the microflow can retrieve all employees.",
+     "explanation": "Correto: microflows rodam com acesso total por padrão."
+    },
+    {
+     "label": "B",
+     "text": "Only read rights are enforced.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "The microflow fails with an access error.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Entity access (including XPath constraints) is enforced.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 41,
+   "statement": "Which is a good use case for a Task Queue?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Task Queue",
+   "difficulty": "MEDIUM",
+   "explanation": "Task queues executam microflows em segundo plano, com controle de paralelismo e persistência da fila.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Task Queue",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Running a nanoflow offline.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Changing a layout.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Processing thousands of documents in the background after an upload without blocking the user.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "Rendering a page.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 42,
+   "statement": "Which statement about scheduled events is correct?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Scheduled Events",
+   "difficulty": "EASY",
+   "explanation": "Scheduled events chamam um microflow em horários configurados, sem sessão de usuário final.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Scheduled Events",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "They run microflows on a schedule without an end user session.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "They run in the browser.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "They cannot call sub-microflows.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "They always run with the current user's rights.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 43,
+   "statement": "When is it appropriate to use 'Commit without events'?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Commit Events",
+   "difficulty": "MEDIUM",
+   "explanation": "'Without events' evita disparar event handlers, mas ainda valida e grava. Use com cuidado: pode contornar regras de negócio.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Commit Object(s)",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "To avoid transactions.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "To commit NPEs.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "To avoid triggering before/after commit handlers, for example in a bulk correction where events must not fire.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "To skip validation rules and make the commit faster in all cases.",
+     "explanation": "Falso: a validação continua."
+    }
+   ]
+  },
+  {
+   "externalNumber": 44,
+   "statement": "In one microflow you Retrieve Customer_Order by association twice for the same customer, with no changes in between. What is typically true about the second retrieve?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Retrieve Cache",
+   "difficulty": "HARD",
+   "explanation": "Retrieve por associação tende a usar o estado em memória do objeto já carregado; retrieve de banco com XPath sempre consulta o banco.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Retrieve Objects",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "It is usually served from the object's in-memory association cache.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "It always triggers a new database query.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "It is rejected as a duplicate.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "It returns an empty list.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 45,
+   "statement": "Which is more efficient for sorting 1 million objects that match a filter?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Sorting",
+   "difficulty": "MEDIUM",
+   "explanation": "Ordenação no banco aproveita índices e evita materializar tudo em memória.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Retrieve Objects",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Sort in the page after load.",
+     "explanation": "Ruim."
+    },
+    {
+     "label": "B",
+     "text": "Retrieve them unsorted and use the Sort list operation.",
+     "explanation": "Ruim."
+    },
+    {
+     "label": "C",
+     "text": "There is no difference.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Sort in the retrieve (database), ideally on an indexed attribute.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 46,
+   "statement": "A batch microflow calls itself recursively to process the next batch. What risk must you watch for?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Recursion",
+   "difficulty": "HARD",
+   "explanation": "Recursão profunda mantém contexto e transação longa. Combine lotes pequenos com task queue para isolar cada lote.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Task Queue; Microflow best practices",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Recursive microflows cannot commit.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Recursion is not allowed in Mendix.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "A very deep call chain may keep a single huge transaction and memory; prefer task queues or committing and ending between batches.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "Recursion always runs in parallel.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 47,
+   "statement": "What does the 'Continue' error handling option do?",
+   "category": "Microflows e Performance",
+   "topic": "Microflows - Error Handling Continue",
+   "difficulty": "MEDIUM",
+   "explanation": "'Continue' segue como se não houvesse erro, sem registrar nem exibir nada; segundo a documentação só existe em Call microflow e loops, e as mudanças da iteração/atividade que falhou são sempre revertidas. A Mendix recomenda evitar e preferir Custom without rollback.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Error Handling in Microflows",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Rolls back and ends the microflow.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Moves to the next microflow.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Ignores the error and continues the microflow as if no error occurred (no error is logged or shown), where supported.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "Retries the activity three times.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 48,
+   "statement": "A user has two module roles on entity Document: RoleA can read all documents; RoleB can read only documents where Owner = [%CurrentUser%]. What can the user read?",
+   "category": "Advanced Security",
+   "topic": "Security - Multiple Roles",
+   "difficulty": "MEDIUM",
+   "explanation": "Com várias roles os direitos se somam. A regra mais permissiva libera o acesso.",
+   "trap": "Pegadinha: assumir que a regra restritiva prevalece.",
+   "examNotes": null,
+   "sources": "Mendix Docs: Entity Access / User Roles",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Nothing, because the rules conflict.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Only their own documents, because the stricter rule wins.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "All documents, because access rights from multiple roles are combined (union).",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "Only documents readable by both roles (intersection).",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 49,
+   "statement": "An access rule on Invoice uses an XPath constraint that traverses three associations (Invoice > Customer > Region > Manager) to compare with the logged-in user. Why can such complex access-rule XPaths hurt performance?",
+   "category": "Advanced Security",
+   "topic": "Security - XPath Access Rule",
+   "difficulty": "MEDIUM",
+   "explanation": "As constraints de regras de acesso são adicionadas às consultas. Mantenha-as simples e baseadas em atributos/índices.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Entity Access XPath",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "They only affect writes.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "They are evaluated on every retrieve of that entity for that role, adding joins to each query.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "They are evaluated in the browser.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "They are only evaluated once at login.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 50,
+   "statement": "A page uses a data grid on Employee and the user's role restricts rows by department with an access-rule XPath. A microflow button retrieves Employee without 'Apply entity access'. Which statement is true about the microflow retrieve?",
+   "category": "Advanced Security",
+   "topic": "Security - Apply Entity Access",
+   "difficulty": "HARD",
+   "explanation": "O data grid do cliente respeita o entity access; o microflow, por padrão, não.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Microflow Properties; Entity Access",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "It fails with an access error.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "It returns only employees readable by every role.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "It respects the XPath because it was called from the client.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "It returns all employees unless 'Apply entity access' is enabled.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 51,
+   "statement": "What controls which user roles may execute a microflow from a button, page or REST?",
+   "category": "Advanced Security",
+   "topic": "Security - Microflow Access",
+   "difficulty": "EASY",
+   "explanation": "Microflows têm 'Allowed roles'. Páginas também têm permissões próprias; entity access é outra camada.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Microflow Security",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "The project name.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "The page layout.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Only entity access.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "The 'Allowed roles' in the microflow's security settings.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 52,
+   "statement": "Which statement about anonymous users is correct?",
+   "category": "Advanced Security",
+   "topic": "Security - Anonymous Users",
+   "difficulty": "MEDIUM",
+   "explanation": "Habilite anonymous com um user role guest mínimo. Cada recurso (página/microflow/entidade) precisa conceder explicitamente acesso.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Anonymous Users",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "They can never call microflows.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "They automatically get the Administrator role.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "They bypass entity access.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "They must be enabled in App Security and mapped to a minimal guest role that grants only what public pages need.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 53,
+   "statement": "Which security level enforces entity access and page/microflow access for end users in a deployed environment?",
+   "category": "Advanced Security",
+   "topic": "Security - Security Levels",
+   "difficulty": "EASY",
+   "explanation": "Em Production a segurança é imposta; em Prototype há atalhos para desenvolvimento.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: App Security",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Off",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Prototype/demo",
+     "explanation": "Não é para produção."
+    },
+    {
+     "label": "C",
+     "text": "Disabled",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Production",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 54,
+   "statement": "A user may read Order and Customer, but the access rule on Order has the association Order_Customer with no write access. What can the user do?",
+   "category": "Advanced Security",
+   "topic": "Security - Association Rights",
+   "difficulty": "MEDIUM",
+   "explanation": "Associações têm direitos próprios de leitura/escrita nas regras de acesso.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Entity Access",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Neither read nor write the association.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Change the customer of an order.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Read the association but not change it.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "Write the association but not read it.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 55,
+   "statement": "In an access rule, which setting controls whether users can create new objects of the entity?",
+   "category": "Advanced Security",
+   "topic": "Security - Create Rights",
+   "difficulty": "MEDIUM",
+   "explanation": "Criar e excluir têm flags próprias; direitos de membros definem ler/escrever.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Entity Access",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Default rights for new attributes",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Allow creating new objects",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "Allow deleting objects",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Add attribute rights",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 56,
+   "statement": "Account is a specialization of System.User. Which statement is true about entity access for specializations?",
+   "category": "Advanced Security",
+   "topic": "Security - Inheritance Access",
+   "difficulty": "HARD",
+   "explanation": "Especializações herdam membros e podem ter regras próprias. Revise os direitos combinados na prática no Studio Pro.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Entity Access",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Access rules on a generalization are always ignored.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "A specialization inherits the generalization's attributes and can define additional access for its own attributes.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "Specializations cannot have access rules.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Entity access does not apply to specializations.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 57,
+   "statement": "Which statement about securing nanoflows is correct?",
+   "category": "Advanced Security",
+   "topic": "Security - Nanoflow Security",
+   "difficulty": "MEDIUM",
+   "explanation": "Nunca confie apenas na lógica do cliente. Regras sensíveis precisam estar no servidor.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Nanoflows; Security best practices",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Nanoflows run on the client, so sensitive checks must be enforced again on the server (microflows/entity access).",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "Nanoflows are secure by definition because they cannot be called by users.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Nanoflows enforce server-side validation automatically.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Nanoflows bypass all roles.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 58,
+   "statement": "Which token refers to the user currently logged in, used in access rules and XPath?",
+   "category": "Advanced Security",
+   "topic": "Security - XPath Tokens",
+   "difficulty": "EASY",
+   "explanation": "[%CurrentUser%] resolve para o usuário da sessão; [%CurrentObject%] é para o objeto de contexto em data views.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraints",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "[%CurrentObject%]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "[%CurrentUser%]",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "[%CurrentSession%]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "[%LoginUser%]",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 59,
+   "statement": "Why should demo users be disabled before going to production?",
+   "category": "Advanced Security",
+   "topic": "Security - Demo Users",
+   "difficulty": "EASY",
+   "explanation": "Demo users existem para testes e são credenciais conhecidas; não devem existir em produção.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Demo Users",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "They break page URLs.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "They slow the database.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "They are not supported in cloud.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "They are shared, well-known credentials and a security risk.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 60,
+   "statement": "A user lacks the role that has access to a page and opens its URL directly. What happens?",
+   "category": "Advanced Security",
+   "topic": "Security - Page Access",
+   "difficulty": "MEDIUM",
+   "explanation": "O acesso a páginas é verificado no servidor/cliente por roles; entity access é uma camada adicional.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Page Security",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Access is denied; the user cannot open the page.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "The page opens in read-only mode.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "The system grants access automatically.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "The page opens but data is hidden.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 61,
+   "statement": "Managers should see only invoices from customers in their own region. Which design is most maintainable and secure?",
+   "category": "Advanced Security",
+   "topic": "Security - Row-Level Filtering",
+   "difficulty": "HARD",
+   "explanation": "Regras de acesso com XPath garantem filtragem consistente no servidor.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Entity Access",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Add an XPath constraint to the access rule on Invoice and enable 'Apply entity access' in microflows that must respect it.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "Use client-side nanoflow filters.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Hide the invoice menu from other roles.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Filter in each page's data grid only.",
+     "explanation": "Falso: contornável por outras telas/microflows."
+    }
+   ]
+  },
+  {
+   "externalNumber": 62,
+   "statement": "Which statement about member rights is correct?",
+   "category": "Advanced Security",
+   "topic": "Security - Attribute Rights",
+   "difficulty": "MEDIUM",
+   "explanation": "Direitos de membro permitem ocultar ou travar atributos sensíveis por role.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Entity Access",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Rights are set only at entity level.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Each attribute can be Read, Read/Write or None for a role.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "Write on an attribute implies delete rights.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Rights are always inherited from System.User.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 63,
+   "statement": "A published REST service exposes customer data. Which is good practice?",
+   "category": "Advanced Security",
+   "topic": "Security - REST Security",
+   "difficulty": "MEDIUM",
+   "explanation": "Autentique, restrinja roles e aplique entity access nos microflows do serviço.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Published REST Services",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Leave it public because URLs are hard to guess.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Require authentication, restrict allowed roles, and apply entity access in the service microflows.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "Disable HTTPS for performance.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Use the Administrator role for every caller.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 64,
+   "statement": "Where must a rule like 'a user may only approve invoices from their own region' be enforced?",
+   "category": "Advanced Security",
+   "topic": "Security - Validation Layers",
+   "difficulty": "MEDIUM",
+   "explanation": "A regra deve existir no servidor; visibilidade na tela é só UX.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Security best practices",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Nowhere; users are trusted.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "On the server (access rules/microflow validation); hiding the button is only a UX aid.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "Only through page visibility conditions.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "In the browser only, by hiding the Approve button.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 65,
+   "statement": "What is the purpose of the Administrator role in App Security?",
+   "category": "Advanced Security",
+   "topic": "Security - Administrator Role",
+   "difficulty": "EASY",
+   "explanation": "Admin administra usuários; separe papéis de usuários finais.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Administrator",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "It is only for developers.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "It is required for every end user.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "It is the role used for the initial admin account to administer users; it should not be used for daily end-user work.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "It bypasses all production security.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 66,
+   "statement": "What does the XPath [Status = 'Open'][Priority = 'High'] return?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Multiple Constraints",
+   "difficulty": "EASY",
+   "explanation": "Constraints em colchetes consecutivos são combinadas com AND. Use 'or' dentro do mesmo colchete para OU.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraints",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Objects where Status is Open AND Priority is High.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "Only the first matching object.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Objects where Status is Open OR Priority is High.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "A syntax error.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 67,
+   "statement": "Customer has many Orders. Which XPath returns customers that have at least ONE order that is both Open AND High priority?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Same Object Semantics",
+   "difficulty": "HARD",
+   "explanation": "Colchetes separados sobre o mesmo caminho podem casar com objetos diferentes. Para exigir o mesmo objeto, coloque as condições no mesmo predicado.",
+   "trap": "Pegadinha central de XPath avançado.",
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraints (associations)",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "[Status = 'Open' and Priority = 'High']",
+     "explanation": "Falso: atributos do cliente, não do pedido."
+    },
+    {
+     "label": "B",
+     "text": "[Sales.Order_Customer/Sales.Order[Status = 'Open']][Sales.Order_Customer/Sales.Order[Priority = 'High']]",
+     "explanation": "Falso: podem ser pedidos diferentes (um aberto e outro de alta prioridade)."
+    },
+    {
+     "label": "C",
+     "text": "[Sales.Order_Customer/Sales.Order[Status = 'Open' and Priority = 'High']]",
+     "explanation": "Correto: ambas as condições valem para o mesmo pedido."
+    },
+    {
+     "label": "D",
+     "text": "[count(Sales.Order_Customer) = 2]",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 68,
+   "statement": "Which XPath returns customers that have an Open order AND (possibly another) High priority order?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Different Objects",
+   "difficulty": "HARD",
+   "explanation": "Duas condições independentes sobre a associação permitem objetos distintos.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraints",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "[Status = 'Open'][Priority = 'High']",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "[Sales.Order_Customer/Sales.Order[Status = 'Open' and Priority = 'High']]",
+     "explanation": "Falso: exige o mesmo pedido."
+    },
+    {
+     "label": "C",
+     "text": "[Sales.Order_Customer/Sales.Order[Status = 'Open']][Sales.Order_Customer/Sales.Order[Priority = 'High']]",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "[Sales.Order_Customer/Sales.Order[Status = 'Open' or Priority = 'High']]",
+     "explanation": "Falso: OR."
+    }
+   ]
+  },
+  {
+   "externalNumber": 69,
+   "statement": "Which XPath returns Orders that have no Customer (association Order_Customer is empty)?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Missing Association",
+   "difficulty": "MEDIUM",
+   "explanation": "not(Assoc) retorna objetos sem a associação; também se pode comparar com empty: [Sales.Order_Customer = empty].",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraints",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "[not(Sales.Order_Customer)]",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "[Sales.Order_Customer != true()]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "[count(Sales.Order_Customer) = 1]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "[Sales.Order_Customer = 0]",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 70,
+   "statement": "Which XPath returns Customers that have no Orders (Order_Customer is owned by Order)?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Customers without Orders",
+   "difficulty": "MEDIUM",
+   "explanation": "not() sobre o caminho da associação retorna clientes sem pedidos.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraints",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "[not(Sales.Order_Customer/Sales.Order)]",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "[Orders = 0]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "[Sales.Order_Customer/Sales.Order = 0]",
+     "explanation": "Falso: não se compara objeto com número."
+    },
+    {
+     "label": "D",
+     "text": "[count(Sales.Customer_Order) = 0]",
+     "explanation": "Falso: nome de associação inexistente."
+    }
+   ]
+  },
+  {
+   "externalNumber": 71,
+   "statement": "Which XPath returns orders created today?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Date Tokens",
+   "difficulty": "MEDIUM",
+   "explanation": "Use tokens de início e fim do dia. Comparar com [%CurrentDateTime%] por igualdade quase nunca casa.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraints > Tokens",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "[CreatedDate = today()]",
+     "explanation": "Falso: função inexistente."
+    },
+    {
+     "label": "B",
+     "text": "[CreatedDate = '[%CurrentDateTime%]']",
+     "explanation": "Falso: igualdade exata ao instante."
+    },
+    {
+     "label": "C",
+     "text": "[CreatedDate >= '[%BeginOfCurrentDay%]' and CreatedDate < '[%EndOfCurrentDay%]']",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "[CreatedDate > '[%CurrentUser%]']",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 72,
+   "statement": "Which XPath returns the tasks assigned to the logged-in user (association Task_Assignee to System.User)?",
+   "category": "Advanced XPath",
+   "topic": "XPath - CurrentUser",
+   "difficulty": "EASY",
+   "explanation": "[%CurrentUser%] é o token de usuário atual, usado entre aspas.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraints",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "[Module.Task_Assignee = CurrentUser]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "[Module.Task_Assignee = '[%CurrentUser%]']",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "[Assignee = $currentUser]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "[user = true()]",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 73,
+   "statement": "A retrieve must return Customers that have more than five Orders. Which statement is correct?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Aggregates",
+   "difficulty": "MEDIUM",
+   "explanation": "As funções de agregação de XPath (count, sum, avg, min, max) são 'apenas para código Java'. Em constraints use outras abordagens: atributo armazenado/denormalizado, agregação no microflow ou view entity/OQL.",
+   "trap": "Pegadinha: assumir que count()/sum() funcionam em qualquer XPath.",
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Aggregate Functions — verificado",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "The aggregate functions count, sum, avg, min and max in XPath are for use in Java code only, not in XPath constraints of retrieves/pages/access rules.",
+     "explanation": "Correto, segundo a documentação (XPath Aggregate Functions)."
+    },
+    {
+     "label": "B",
+     "text": "They work only in access rules.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Use the constraint [count(Sales.Order_Customer) > 5] in the Retrieve activity.",
+     "explanation": "Falso: count() não é função de constraint."
+    },
+    {
+     "label": "D",
+     "text": "sum() works in constraints but count() does not.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 74,
+   "statement": "Inside a microflow, which XPath retrieves the orders of the customer stored in variable $Customer?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Variable Object",
+   "difficulty": "EASY",
+   "explanation": "Compare a associação com a variável objeto. A comparação direta evita um join extra.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraints",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "[Sales.Order_Customer/Name = $Customer]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "[$Customer]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "[Sales.Order_Customer = $Customer]",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "[Customer = $Customer]",
+     "explanation": "Falso: precisa do nome completo da associação."
+    }
+   ]
+  },
+  {
+   "externalNumber": 75,
+   "statement": "Which practice improves XPath performance?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Performance Paths",
+   "difficulty": "MEDIUM",
+   "explanation": "Índices e menos joins aceleram; contains com curinga no início e filtro em memória prejudicam.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraints; Performance",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Use indexed attributes in the constraint and keep association paths short.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "Prefer contains() on large text attributes.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Retrieve everything and filter in memory.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Repeat the same association path several times in one constraint.",
+     "explanation": "Falso: a documentação aponta como ineficiente."
+    }
+   ]
+  },
+  {
+   "externalNumber": 76,
+   "statement": "Which of these is an XPath constraint function available in Mendix?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Constraint Functions",
+   "difficulty": "MEDIUM",
+   "explanation": "A página XPath Constraint Functions lista contains, starts-with, ends-with, length/string-length, not, true/false e funções *-from-dateTime. contains é geralmente case-insensitive, dependendo da collation do banco.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraint Functions — verificado",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "toUpper(attribute)",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "contains(attribute, string)",
+     "explanation": "Correto (também existem starts-with e ends-with)."
+    },
+    {
+     "label": "C",
+     "text": "count(association)",
+     "explanation": "Falso: agregações são só para Java."
+    },
+    {
+     "label": "D",
+     "text": "sort(attribute)",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 77,
+   "statement": "How do you filter an enumeration attribute Status for the value Open?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Enumerations",
+   "difficulty": "EASY",
+   "explanation": "Valores de enumeração são comparados pelo nome entre aspas simples.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraints",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "[Status == Open]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "[Status is Open]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "[Status.Open]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "[Status = 'Open']",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 78,
+   "statement": "Which XPath returns orders without a ShippedDate value?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Empty",
+   "difficulty": "EASY",
+   "explanation": "Use 'empty' para comparar com valor vazio.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraints",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "[ShippedDate = '']",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "[ShippedDate = empty]",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "[ShippedDate is null]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "[ShippedDate = 0]",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 79,
+   "statement": "Which XPath returns products that are discontinued or have zero stock?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Or Conditions",
+   "difficulty": "MEDIUM",
+   "explanation": "'or' dentro do mesmo predicado; colchetes consecutivos são AND.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Constraints",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "[Discontinued | Stock = 0]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "[Discontinued = true()][Stock = 0]",
+     "explanation": "Falso: AND."
+    },
+    {
+     "label": "C",
+     "text": "[Discontinued or Stock, 0]",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "[Discontinued = true() or Stock = 0]",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 80,
+   "statement": "You need Customers whose total order amount exceeds 10,000 on a screen with 500,000 customers. Which approach is appropriate?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Totals over Associations",
+   "difficulty": "HARD",
+   "explanation": "Agregações não existem em constraints XPath. Use atributo denormalizado (ou, alternativamente, view entity/OQL com SUM e GROUP BY).",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: XPath Aggregate Functions; View Entities/OQL",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "The constraint [sum(Sales.Order_Customer/Sales.Order/Amount) > 10000].",
+     "explanation": "Falso: sum() não é válido em constraints."
+    },
+    {
+     "label": "B",
+     "text": "Retrieve all customers and sort them in memory.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Retrieve all customers and, in a loop, retrieve each one's orders and sum them.",
+     "explanation": "Falso: N+1."
+    },
+    {
+     "label": "D",
+     "text": "Store the total in a Customer attribute that is kept up to date, and filter with [TotalOrders > 10000].",
+     "explanation": "Correto: denormalização."
+    }
+   ]
+  },
+  {
+   "externalNumber": 81,
+   "statement": "What is true about XPath used in access rules compared to XPath in a Retrieve activity?",
+   "category": "Advanced XPath",
+   "topic": "XPath - Access vs Retrieve",
+   "difficulty": "MEDIUM",
+   "explanation": "Mesma sintaxe. A diferença é onde/quando é aplicada.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Entity Access; XPath",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Access rules use a different query language.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "They use the same constraint language, but access-rule XPath is applied automatically to the user's queries.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "Access rules cannot use tokens.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Retrieve XPath cannot use associations.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 82,
+   "statement": "What is the order of Mendix log levels from least to most severe?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "Logging - Levels Order",
+   "difficulty": "EASY",
+   "explanation": "Trace < Debug < Info < Warning < Error < Critical. Um nó com nível Warning registra Warning, Error e Critical.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Log Levels",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Info, Debug, Warning, Trace, Error, Critical",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Critical, Error, Warning, Info, Debug, Trace",
+     "explanation": "Ordem inversa (mais severo primeiro)."
+    },
+    {
+     "label": "C",
+     "text": "Debug, Trace, Info, Error, Warning, Critical",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Trace, Debug, Info, Warning, Error, Critical",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 83,
+   "statement": "A log node is set to Warning. Which messages are written?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "Logging - Level Filtering",
+   "difficulty": "MEDIUM",
+   "explanation": "O nível configurado funciona como limite mínimo.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Log Levels",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Only Warning",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Trace and Debug only",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Warning, Error and Critical",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "All levels",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 84,
+   "statement": "Which items define a 'Log message' activity?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "Logging - Log Message Activity",
+   "difficulty": "EASY",
+   "explanation": "Informe node, level e mensagem (template). O nó permite filtrar por área.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Log Message",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "A retry count and a timeout.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "A page and a layout.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "A target entity and an association.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "A log node, a level and a message template.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 85,
+   "statement": "A user enters an invalid VAT number and the app shows a validation message. The situation is expected and handled. Which log level is most appropriate, if logged at all?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "Logging - Choosing Level",
+   "difficulty": "MEDIUM",
+   "explanation": "Erros de validação esperados não são falhas do sistema. Reserve Error/Critical para falhas inesperadas.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Logging best practices",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Trace in production",
+     "explanation": "Ruído."
+    },
+    {
+     "label": "B",
+     "text": "Error",
+     "explanation": "Exagero para erro esperado."
+    },
+    {
+     "label": "C",
+     "text": "Info or Warning",
+     "explanation": "Correto: evento de negócio esperado."
+    },
+    {
+     "label": "D",
+     "text": "Critical",
+     "explanation": "Exagero."
+    }
+   ]
+  },
+  {
+   "externalNumber": 86,
+   "statement": "Which practice is recommended for logs in production?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "Logging - Production Levels",
+   "difficulty": "MEDIUM",
+   "explanation": "Níveis verbosos custam performance e espaço; dados sensíveis não devem ir para logs.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Logging",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Enable Trace on all nodes permanently.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Keep Trace/Debug disabled by default, enable them temporarily when diagnosing, and never log sensitive data.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "Log user passwords to help troubleshooting.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Log full request bodies of every call at Info.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 87,
+   "statement": "In a deployed Mendix Cloud environment, how can you temporarily increase the log level of a node without redeploying?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "Logging - Runtime Level Change",
+   "difficulty": "MEDIUM",
+   "explanation": "Os níveis podem ser ajustados em tempo de execução no ambiente (por exemplo, no portal/administração do runtime).",
+   "trap": "Confirme o caminho exato do portal na documentação.",
+   "examNotes": null,
+   "sources": "Mendix Docs: Logs",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "It is not possible.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Change the log level in the environment's runtime log settings.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "Edit the .mpr file and redeploy.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Restart the database.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 88,
+   "statement": "A stack trace shows several 'Caused by:' sections. Where is the root cause usually found?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "Logging - Stack Trace",
+   "difficulty": "MEDIUM",
+   "explanation": "A cadeia de causas termina na causa raiz; o último 'Caused by' costuma indicar a origem real.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Stack traces",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Stack traces never help.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "In the last 'Caused by' section.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "In the first line only.",
+     "explanation": "Falso: pode ser apenas a exceção de alto nível."
+    },
+    {
+     "label": "D",
+     "text": "In the middle frame.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 89,
+   "statement": "In a custom error handler you want to record the failure. Which is the best practice?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "Logging - Error Flow",
+   "difficulty": "MEDIUM",
+   "explanation": "Registre contexto e mensagem do erro, e trate a experiência do usuário separadamente.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Error Handling",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Commit the error to the database without logging.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Log at Trace level only.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Ignore the error silently.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Log a message using $latestError/Message at Error level and rethrow or show a user-friendly message.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 90,
+   "statement": "Which is a sign of a memory problem in a Mendix environment?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "Monitoring - Metrics",
+   "difficulty": "EASY",
+   "explanation": "Observe métricas de heap/GC e erros de memória; investigue NPEs e listas gigantes.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Metrics",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Fast page load times.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "A short startup log.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Steadily growing heap usage with frequent garbage collection or OutOfMemory errors.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "A low number of active sessions.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 91,
+   "statement": "A published REST resource creates an object successfully. Which HTTP status code is most appropriate?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "REST - Status Codes",
+   "difficulty": "EASY",
+   "explanation": "Sucesso retorna 2xx; criação costuma usar 201.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Published REST",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "404 Not Found",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "500 Internal Server Error",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "401 Unauthorized",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "200 OK or 201 Created",
+     "explanation": "Correto (201 é mais semântico para criação)."
+    }
+   ]
+  },
+  {
+   "externalNumber": 92,
+   "statement": "A client sends malformed JSON to your published REST POST operation. Which status code best describes the situation?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "REST - Client Errors",
+   "difficulty": "MEDIUM",
+   "explanation": "4xx indica erro do cliente; 400 para requisição inválida, 401/403 para autenticação/autorização, 404 para recurso inexistente.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Published REST",
+   "active": true,
+   "correctOptionLabels": [
+    "C"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "200 OK",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "503 Service Unavailable",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "400 Bad Request",
+     "explanation": "Correto."
+    },
+    {
+     "label": "D",
+     "text": "301 Moved Permanently",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 93,
+   "statement": "In a Call REST service activity, how can you inspect the HTTP status code of the response?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "REST - Consumed Response",
+   "difficulty": "MEDIUM",
+   "explanation": "O objeto HttpResponse mais recente expõe StatusCode, Headers e Content.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Call REST Service",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Through $latestHttpResponse (e.g., StatusCode).",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "By reading the console.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Through $latestError only.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "It is not accessible.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 94,
+   "statement": "An external API returns 1 million records and supports offset/limit. How should you consume it?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "REST - Pagination",
+   "difficulty": "HARD",
+   "explanation": "Paginação evita estouro de memória e timeouts. Combine com tratamento de erro e retomada.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Call REST Service; Pagination",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Use a nanoflow loop on the client.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Call once per record.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Call once and load everything in memory.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Call repeatedly with a page size (e.g., 1,000), process each page and commit, until no more data.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 95,
+   "statement": "Which HTTP method is expected to be idempotent?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "REST - Idempotency",
+   "difficulty": "MEDIUM",
+   "explanation": "Repetir PUT/DELETE deve manter o mesmo estado final. POST normalmente cria algo novo a cada chamada.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "HTTP semantics",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "PUT",
+     "explanation": "Correto: repetir mantém o mesmo estado final."
+    },
+    {
+     "label": "B",
+     "text": "Only GET",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "None of them",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "POST",
+     "explanation": "Falso: normalmente cria algo novo a cada chamada."
+    }
+   ]
+  },
+  {
+   "externalNumber": 96,
+   "statement": "Which query options are commonly used to page through a published OData service?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "REST - OData Paging",
+   "difficulty": "MEDIUM",
+   "explanation": "OData suporta $top/$skip (e $count).",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Published OData",
+   "active": true,
+   "correctOptionLabels": [
+    "B"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "$page and $size",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "$top and $skip",
+     "explanation": "Correto."
+    },
+    {
+     "label": "C",
+     "text": "$offset and $count only",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "None; OData cannot page.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 97,
+   "statement": "A nightly integration imports 10,000 records from an external REST API. One record fails validation. You want valid records saved and the failure recorded. What design fits best?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "REST - Error Handling Integration",
+   "difficulty": "HARD",
+   "explanation": "Isolar cada registro com tratamento customizado permite seguir adiante. Escolha rollback/without conforme a necessidade de consistência.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Error Handling",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Process each record in a sub-microflow with custom error handling, log/record the failure and continue.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "Use default Rollback for the whole import.",
+     "explanation": "Falso: um erro desfaz tudo."
+    },
+    {
+     "label": "C",
+     "text": "Stop the app.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "Ignore all errors with Continue and do not log.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 98,
+   "statement": "What does Atlas UI provide to a Mendix app?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "UX - Atlas UI",
+   "difficulty": "EASY",
+   "explanation": "Atlas UI é o sistema de design padrão.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Atlas UI",
+   "active": true,
+   "correctOptionLabels": [
+    "A"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "A themed UI framework with layouts, page templates, building blocks and design properties.",
+     "explanation": "Correto."
+    },
+    {
+     "label": "B",
+     "text": "A REST client.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "A database engine.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "A log viewer.",
+     "explanation": "Falso."
+    }
+   ]
+  },
+  {
+   "externalNumber": 99,
+   "statement": "What is the benefit of configuring alerts on an application's metrics?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "Monitoring - Alerts",
+   "difficulty": "EASY",
+   "explanation": "Alertas permitem reação proativa.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Alerts",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "Alerts are only for billing.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "Alerts speed up pages.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "Alerts replace logs.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "You are notified of abnormal memory, CPU or error patterns before users complain.",
+     "explanation": "Correto."
+    }
+   ]
+  },
+  {
+   "externalNumber": 100,
+   "statement": "Why use different log nodes per module/integration?",
+   "category": "Logging, Monitoring e Integrations",
+   "topic": "Logging - Log Nodes",
+   "difficulty": "EASY",
+   "explanation": "Nodes permitem granularidade: por exemplo, nível Debug apenas para a integração em análise.",
+   "trap": null,
+   "examNotes": null,
+   "sources": "Mendix Docs: Log Nodes",
+   "active": true,
+   "correctOptionLabels": [
+    "D"
+   ],
+   "options": [
+    {
+     "label": "A",
+     "text": "To avoid log levels.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "B",
+     "text": "To encrypt messages.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "C",
+     "text": "To store logs in separate databases.",
+     "explanation": "Falso."
+    },
+    {
+     "label": "D",
+     "text": "To filter and control verbosity per area.",
+     "explanation": "Correto."
+    }
+   ]
+  }
+ ]
+}

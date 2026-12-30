@@ -1,0 +1,2 @@
+-- SQLite stores Prisma enums as TEXT in this schema.
+-- Adding WRONG to ExamMode only requires regenerating Prisma Client.

@@ -1,0 +1,2 @@
+ALTER TABLE "ExamAttempt" ADD COLUMN "pausedAt" DATETIME;
+ALTER TABLE "ExamAttempt" ADD COLUMN "pausedDurationSeconds" INTEGER NOT NULL DEFAULT 0;

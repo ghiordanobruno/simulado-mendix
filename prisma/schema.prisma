@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+enum ExamMode {
+  OFFICIAL
+  STANDARD
+  CUSTOM
+  SUGGESTED
+  WRONG
+}
+
+model Question {
+  id                String           @id @default(cuid())
+  externalNumber    Int?
+  statement         String
+  statementHtml     String?
+  category          String
+  topic             String
+  topicOriginal     String?
+  difficulty        Difficulty
+  difficultyOriginal String?
+  confidence        String?
+  explanation       String?
+  trap              String?
+  examNotes         String?
+  sources           String?
+  correctOptionId   String?
+  active            Boolean          @default(true)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  options           QuestionOption[]
+  attemptQuestions  ExamAttemptQuestion[]
+
+  @@unique([externalNumber])
+  @@index([category])
+  @@index([topic])
+  @@index([difficulty])
+  @@index([active])
+}
+
+model QuestionOption {
+  id          String   @id @default(cuid())
+  questionId  String
+  label       String
+  text        String
+  explanation String?
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, label])
+  @@index([questionId])
+}
+
+model ExamProfile {
+  id                      String   @id @default(cuid())
+  key                     String   @unique
+  name                    String
+  description             String?
+  mode                    ExamMode
+  questionCount           Int?
+  durationMinutes         Int?
+  passingScore            Float?
+  categoryDistributionJson Json?
+  difficultyDistributionJson Json?
+  configurable            Boolean  @default(true)
+  needsConfiguration      Boolean  @default(false)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  attempts                ExamAttempt[]
+}
+
+model ExamAttempt {
+  id                         String                @id @default(cuid())
+  profileId                  String?
+  profile                    ExamProfile?          @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  mode                       ExamMode
+  status                     AttemptStatus          @default(IN_PROGRESS)
+  startedAt                  DateTime               @default(now())
+  pausedAt                   DateTime?
+  pausedDurationSeconds      Int                    @default(0)
+  completedAt                DateTime?
+  abandonedAt                DateTime?
+  durationLimitMinutes       Int?
+  passingScore               Float?
+  questionCount              Int
+  categoryDistributionJson   Json?
+  difficultyDistributionJson Json?
+  generatorReportJson        Json?
+  scoreCorrect               Int?
+  scoreIncorrect             Int?
+  scoreUnanswered            Int?
+  scorePercent               Float?
+  elapsedSeconds             Int?
+  questions                  ExamAttemptQuestion[]
+
+  @@index([status])
+  @@index([startedAt])
+  @@index([mode])
+}
+
+model ExamAttemptQuestion {
+  id                 String      @id @default(cuid())
+  attemptId          String
+  questionId         String?
+  order              Int
+  snapshotJson       Json
+  correctOptionId    String
+  correctOptionLabel String
+  markedForReview    Boolean     @default(false)
+  answeredAt         DateTime?
+  timeSpentSeconds   Int?
+  attempt            ExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question           Question?   @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  answer             ExamAnswer?
+
+  @@unique([attemptId, order])
+  @@index([attemptId])
+  @@index([questionId])
+}
+
+model ExamAnswer {
+  id                String              @id @default(cuid())
+  attemptQuestionId String              @unique
+  optionIdSnapshot  String
+  optionLabel       String
+  answeredAt        DateTime            @default(now())
+  attemptQuestion   ExamAttemptQuestion @relation(fields: [attemptQuestionId], references: [id], onDelete: Cascade)
+}
